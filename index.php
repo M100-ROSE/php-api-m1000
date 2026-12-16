@@ -11,6 +11,14 @@ function responder_json(int $status, mixed $dados): void
     echo json_encode($dados, JSON_UNESCAPED_UNICODE);
 }
 
+function responder_csv(string $csv, string $nomeArquivo = 'itens.csv'): void
+{
+    http_response_code(200);
+    header('Content-Type: text/csv; charset=UTF-8');
+    header('Content-Disposition: attachment; filename="' . $nomeArquivo . '"');
+    echo $csv;
+}
+
 function ler_corpo_json(): array
 {
     $bruto = file_get_contents('php://input');
@@ -41,6 +49,14 @@ try {
             (string)($_GET['busca'] ?? '')
         );
         responder_json(200, ['itens' => $itens, 'total' => count($itens)]);
+    } elseif ($caminho === '/itens/exportar.csv' && $metodo === 'GET') {
+        $csv = $loja->exportarCsv(
+            (string)($_GET['categoria'] ?? ''),
+            (string)($_GET['busca'] ?? '')
+        );
+        responder_csv($csv);
+    } elseif ($caminho === '/itens/exportar.csv') {
+        responder_json(405, ['erro' => 'Método não permitido.']);
     } elseif ($caminho === '/itens' && $metodo === 'POST') {
         $item = $loja->criar(ler_corpo_json());
         responder_json(201, $item);

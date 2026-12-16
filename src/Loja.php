@@ -92,6 +92,45 @@ class Loja
         return $resultado;
     }
 
+    /**
+     * Exporta os itens filtrados como CSV (mesmos filtros e ordenação de listar()).
+     *
+     * Formato estável: delimitador vírgula, cabeçalho
+     * id,nome,categoria,precoCentavos,estoque,criadoEm, valores monetários
+     * em centavos inteiros (precoCentavos, como no restante da API) e BOM
+     * UTF-8 inicial para o Excel pt-BR reconhecer os acentos.
+     * Lista vazia gera apenas BOM + cabeçalho.
+     *
+     * @return string conteúdo CSV completo, já com BOM e quebras de linha
+     */
+    public function exportarCsv(string $categoria = '', string $busca = ''): string
+    {
+        $itens = $this->listar($categoria, $busca);
+        $fluxo = fopen('php://temp', 'r+b');
+        if ($fluxo === false) {
+            throw new RegraException('Não foi possível gerar o CSV.', 500);
+        }
+        try {
+            fwrite($fluxo, "\xEF\xBB\xBF");
+            fputcsv($fluxo, ['id', 'nome', 'categoria', 'precoCentavos', 'estoque', 'criadoEm'], ',', '"');
+            foreach ($itens as $item) {
+                fputcsv($fluxo, [
+                    (string)(int)($item['id'] ?? 0),
+                    (string)($item['nome'] ?? ''),
+                    (string)($item['categoria'] ?? ''),
+                    (string)(int)($item['precoCentavos'] ?? 0),
+                    (string)(int)($item['estoque'] ?? 0),
+                    (string)($item['criadoEm'] ?? ''),
+                ], ',', '"');
+            }
+            rewind($fluxo);
+            $csv = stream_get_contents($fluxo);
+            return $csv === false ? '' : $csv;
+        } finally {
+            fclose($fluxo);
+        }
+    }
+
     public function buscar(int $id): ?array
     {
         foreach ($this->itens as $item) {
