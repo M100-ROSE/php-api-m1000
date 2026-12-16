@@ -107,7 +107,7 @@ checar(($mouse[1] ?? '') === 'Mouse "Pro"', 'csv escapa aspas internas do campo 
 checar(($mouse[3] ?? '') === '12990', 'csv mantém precoCentavos em centavos inteiros');
 
 $linhasCat = linhasCsv($lojaCsv->exportarCsv('componentes'));
-checar(count($linhasCat) === 3, 'csv filtra por categoria');
+checar(count($linhasCat) === 2, 'csv filtra por categoria');
 checar(strpos(implode("\n", $linhasCat), 'SSD 1TB') !== false, 'csv filtrado contém o item da categoria');
 
 $linhasBusca = linhasCsv($lojaCsv->exportarCsv('', 'mouse'));
