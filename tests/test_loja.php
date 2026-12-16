@@ -33,7 +33,8 @@ $loja->criar(['nome' => 'SSD 1TB', 'categoria' => 'componentes', 'precoCentavos'
 $resumo = $loja->resumir();
 checar($resumo['totalItens'] === 3, 'resumo conta os itens');
 checar($resumo['valorEstoqueCentavos'] === 34990 * 3 + 12990 * 5 + 44990 * 2, 'resumo soma o valor em estoque');
-checar($resumo['porCategoria'][0]['categoria'] === 'componentes', 'resumo ordena categorias por valor');
+// perifericos: 34990*3 + 12990*5 = 169920 > componentes: 44990*2 = 89980
+checar($resumo['porCategoria'][0]['categoria'] === 'perifericos', 'resumo ordena categorias por valor');
 
 checar(count($loja->listar('perifericos')) === 2, 'listar filtra por categoria');
 checar(count($loja->listar('', 'ssd')) === 1, 'listar busca por nome (sem diferenciar caixa)');
