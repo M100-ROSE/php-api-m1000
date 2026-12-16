@@ -1,0 +1,13 @@
+services:
+  api:
+    build: .
+    container_name: php-api-m1000
+    ports:
+      - "8080:8080"
+    environment:
+      DADOS_CAMINHO: /dados/itens.json
+    volumes:
+      - dados-php:/dados
+
+volumes:
+  dados-php:
